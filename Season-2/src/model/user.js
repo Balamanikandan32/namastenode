@@ -5,6 +5,7 @@ const { Schema, model } = mongoose;
 const userSchema = new Schema({
   firstName: String,
   lastName: { type: String },
+  email: { type: String },
   age: { type: Number },
   gender: { type: String },
 });
