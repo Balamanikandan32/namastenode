@@ -1,6 +1,8 @@
 const express = require("express");
 const initialiseDatabase = require("./config/database");
 const User = require("./model/user");
+const { signUpValidation, loginValidation } = require("../utils/validation");
+const bcrypt = require("bcrypt");
 
 const app = express();
 
@@ -11,12 +13,61 @@ app.use(express.json());
 app.post("/signup", async (req, res) => {
   // We can use try/catch to handle error or use express error handling middleware
   try {
-    const newUser = new User(req.body);
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      age,
+      gender,
+      photoURL,
+      skills,
+    } = req.body;
+
+    // API-level-Validation - You can use library like zod, joi or below like custom logic
+    // You can call this function as like below or use as middleware
+    signUpValidation(req);
+
+    // Encrypt the password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newUser = new User({
+      firstName,
+      lastName,
+      email,
+      password: hashedPassword,
+      age,
+      gender,
+      photoURL,
+      skills,
+    });
     await newUser.save();
     res.send("New User is created Sucessfully");
   } catch (err) {
     console.log("Error creating a new user");
-    res.send("Unable to create a new User");
+    res.status(400).send("Unable to create a new User - " + err.message);
+  }
+});
+
+app.post("/login", loginValidation, async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    // Check whether the user is sign up or not
+    const user = await User.findOne({ email });
+    console.log("user is", user);
+
+    if (!user) {
+      throw new Error("Invalid Creditionals");
+    }
+
+    const isValidPassword = await bcrypt.compare(password, user.password);
+
+    if (!isValidPassword) {
+      throw new Error("Invalid Creditionals");
+    }
+    res.send("Successfull login");
+  } catch (err) {
+    res.status(400).send("Unable to Login - " + err.message);
   }
 });
 
@@ -31,7 +82,7 @@ app.get("/userProfile", async (req, res) => {
     }
   } catch (err) {
     console.log(err);
-    res.send("Something went wrong");
+    res.status(400).send("Something went wrong");
   }
 });
 
@@ -44,7 +95,7 @@ app.get("/users/feed", async (req, res) => {
       res.send(users);
     }
   } catch (err) {
-    res.send("something went wrong");
+    res.status(400).send("something went wrong");
   }
 });
 
@@ -58,7 +109,7 @@ app.get("/userbyId", async (req, res) => {
       res.status(404).send("User not found - check the id");
     }
   } catch (err) {
-    res.send("something went wrong");
+    res.status(400).send("something went wrong");
   }
 });
 
@@ -72,14 +123,27 @@ app.delete("/userbyId", async (req, res) => {
       res.status(404).send("User was not deleted - check the id");
     }
   } catch (err) {
-    res.send("something went wrong");
+    res.status(400).send("something went wrong");
   }
 });
 
-app.patch("/userbyId", async (req, res) => {
+app.patch("/userbyId/:userId", async (req, res) => {
   try {
-    const id = req.body.id;
+    const { userId: id } = req.params;
     const data = req.body;
+
+    // API-level-Validation - You can use library like zod, joi or below like custom logic
+    // You can also wrap this logic and put into one function. either by caling this fucntion or use as middleware
+    const allowed_fields = ["firstname", "lastname", "photourl", "skills"];
+
+    const isValidBody = Object.keys(req.body).every((key) =>
+      allowed_fields.includes(key.toLowerCase()),
+    );
+
+    if (!isValidBody) {
+      throw new Error("Request Body contains additional fields");
+    }
+
     const user = await User.findByIdAndUpdate(id, data, {
       returnDocument: "after",
     });
@@ -89,7 +153,7 @@ app.patch("/userbyId", async (req, res) => {
       res.status(404).send("User was not updated - check the id");
     }
   } catch (err) {
-    res.send("something went wrong");
+    res.status(400).send("something went wrong - " + err.message);
   }
 });
 
@@ -107,7 +171,7 @@ app.put("/userbyId", async (req, res) => {
       res.status(404).send("User was not found");
     }
   } catch (err) {
-    res.send("something went wrong");
+    res.status(400).send("something went wrong");
   }
 });
 
