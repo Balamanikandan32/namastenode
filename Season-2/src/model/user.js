@@ -51,6 +51,11 @@ userSchema.methods.getJWTToken = async function () {
   return jwtToken;
 };
 
+userSchema.methods.hashPassword = async function (userEnterPassword) {
+  const hashedPassword = await bcrypt.hash(userEnterPassword, 10);
+  return hashedPassword;
+};
+
 const User = model("User", userSchema);
 
 module.exports = User;

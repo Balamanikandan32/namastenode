@@ -63,7 +63,56 @@ const loginValidation = (req, res, next) => {
   }
 };
 
+const forgotPasswordValidation = (req, res) => {
+  try {
+    if (!req.body) {
+      throw new Error("Undefined data in request body");
+    }
+    const { email, resetPassword } = req.body;
+
+    const allowed_fields = ["email", "resetpassword"];
+
+    const isValidBody = Object.keys(req.body).every((key) =>
+      allowed_fields.includes(key.toLowerCase()),
+    );
+
+    if (!isValidBody) {
+      throw new Error("Additonal fields has been sent in body");
+    } else if (!email || !resetPassword) {
+      throw new Error("Required Field is missing");
+    } else if (!validator.isEmail(email)) {
+      throw new Error("Invalid credentials ---s");
+    } else if (!validator.isStrongPassword(resetPassword)) {
+      throw new Error("Please provide a strong password");
+    }
+    return true;
+  } catch (err) {
+    res.status(400).send("Validation error - " + err.message);
+    return false;
+  }
+};
+
+const updateProfileValidation = (req) => {
+  if (!req.body) {
+    throw new Error("Undefined data in request body");
+  }
+
+  const allowed_fields = ["firstname", "lastname", "photourl", "skills"];
+
+  const isValidBody = Object.keys(req.body).every((key) =>
+    allowed_fields.includes(key.toLowerCase()),
+  );
+
+  // You can do lot more checks based on requirements
+  // Check the skills does not exceed more than 10, check the phtotourl contains correct url format, ...
+  if (!isValidBody) {
+    throw new Error("Additonal fields has been sent in body");
+  }
+};
+
 module.exports = {
   signUpValidation,
   loginValidation,
+  forgotPasswordValidation,
+  updateProfileValidation,
 };

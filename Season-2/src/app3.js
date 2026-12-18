@@ -1,7 +1,7 @@
 const express = require("express");
 const initialiseDatabase = require("./config/database");
 const User = require("./model/user");
-const { signUpValidation, loginValidation } = require("../utils/validation");
+const { signUpValidation, loginValidation } = require("./utils/validation");
 const bcrypt = require("bcrypt");
 
 const app = express();
