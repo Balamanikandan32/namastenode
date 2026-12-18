@@ -1,4 +1,6 @@
 const mongoose = require("mongoose");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
 
 const { Schema, model } = mongoose;
 
@@ -34,6 +36,20 @@ const userSchema = new Schema(
   },
   { timestamps: true },
 );
+
+// mongoose Schema methods(avaiable to instance of this model)
+userSchema.methods.validatePassword = async function (userPassword) {
+  // this refer to the instance(i.e document)
+  const isValidPassword = await bcrypt.compare(userPassword, this.password);
+  return isValidPassword;
+};
+
+userSchema.methods.getJWTToken = async function () {
+  const jwtToken = await jwt.sign({ id: this._id }, "SecretMessage", {
+    expiresIn: "7d",
+  });
+  return jwtToken;
+};
 
 const User = model("User", userSchema);
 
