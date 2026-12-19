@@ -18,6 +18,11 @@ status - interested, ignored, accepted, rejected
 
 post - /request/send/interested/:interestProfileId
 post - /request/send/ignored/:ignoredProfileId
+
+<!-- As logic remains same for this above two api we can make this as dynamic -->
+
+post - /request/send/:status/:toUserId
+
 post - /request/review/accepted/:acceptedProfileId
 post - /request/review/rejected/:rejectedProfileId
 
