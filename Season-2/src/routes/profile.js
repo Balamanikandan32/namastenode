@@ -4,7 +4,7 @@ const { updateProfileValidation } = require("../utils/validation");
 
 const router = express.Router();
 
-router.get("/profile", authMiddleware, async (req, res) => {
+router.get("/", authMiddleware, async (req, res) => {
   try {
     res.send(req.user);
   } catch (err) {
@@ -12,7 +12,7 @@ router.get("/profile", authMiddleware, async (req, res) => {
   }
 });
 
-router.patch("/profile/edit", authMiddleware, async (req, res) => {
+router.patch("/edit", authMiddleware, async (req, res) => {
   try {
     updateProfileValidation(req);
 
