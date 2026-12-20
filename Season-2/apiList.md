@@ -23,11 +23,15 @@ post - /request/send/ignored/:ignoredProfileId
 
 post - /request/send/:status/:toUserId
 
-post - /request/review/accepted/:acceptedProfileId
-post - /request/review/rejected/:rejectedProfileId
+post - /request/review/accepted/:requestedId
+post - /request/review/rejected/:requestedId
+
+<!-- As logic remains same for this above two api we can make this as dynamic -->
+
+post - /request/review/:status/:requestedId
 
 ## User Router
 
+get - /user/connections/received
 get - /user/connections
-get - /user/connectionsRequest
 get - /user/feed
